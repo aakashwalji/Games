@@ -3,55 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rock Paper Scissor Game</title>
+    <title>Rock Paper Scissors</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <h1>Rock Paper Scissor Game</h1>
-    </header>
-<main>
-
-    <div class="container">
-
-        <div class="container-left">
-            <div class="userText hidden"></div>
-            <div class="userChImg"></div>
-        </div>
-        
-       <div class="container-middle">
-        <button id="rock-btn" class="button border" alt ="Rock"></button>
-        <button id="paper-btn" class="button border" alt ="Paper"></button>
-        <button id="scissor-btn" class="button border" alt ="Scissor"></button>
-       </div>
-       
-        <div class="container-right">
-            <div class="compText hidden"></div>
-            <div class="compChImg"></div>
-        </div>
-       
-    </div>
-    
-    <div class="score-board">
-        <div class="score-info">
-            <p id="user-score">0</p>
-            <p>You</p>
-        </div>
-        <div class="score-info">
-            <p id="comp-score">0</p>
-            <p>Computer</p>
-        </div>
+    <!-- Animated background -->
+    <div class="bg">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+        <div class="blob blob3"></div>
+        <div id="floaters"></div>
     </div>
 
-    <div class="msg-container">
-       
-        <div class="msg-box">
-            Play Your Move!
-        </div>
-        
-    </div>
+    <main class="game" id="game">
+        <h1>Rock Paper Scissors</h1>
+        <p class="subtitle">First to 5 wins the match</p>
 
-</main>
-<script src="app.js"></script>
+        <!-- Scoreboard -->
+        <section class="scoreboard">
+            <div class="score-card">
+                <span id="user-score" class="score">0</span>
+                <span class="label">You</span>
+            </div>
+            <span class="vs">VS</span>
+            <div class="score-card">
+                <span id="comp-score" class="score">0</span>
+                <span class="label">Computer</span>
+            </div>
+        </section>
+
+        <!-- Arena: shows what each side picked -->
+        <section class="arena">
+            <div class="pick">
+                <div id="user-pick" class="pick-circle">❔</div>
+                <span id="user-text" class="pick-text">You</span>
+            </div>
+            <div class="pick">
+                <div id="comp-pick" class="pick-circle">❔</div>
+                <span id="comp-text" class="pick-text">Computer</span>
+            </div>
+        </section>
+
+        <!-- Result message -->
+        <div id="msg" class="msg">Play your move!</div>
+
+        <!-- Choice buttons -->
+        <section class="choices">
+            <button class="choice" data-choice="Rock" aria-label="Rock">
+                <em>✊</em><span>Rock</span><small>R</small>
+            </button>
+            <button class="choice" data-choice="Paper" aria-label="Paper">
+                <em>✋</em><span>Paper</span><small>P</small>
+            </button>
+            <button class="choice" data-choice="Scissors" aria-label="Scissors">
+                <em>✌️</em><span>Scissors</span><small>S</small>
+            </button>
+        </section>
+
+        <button id="reset" class="reset">↻ Reset Game</button>
+    </main>
+
+    <script src="app.js"></script>
 </body>
 </html>

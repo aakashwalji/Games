@@ -1,132 +1,423 @@
-*{
+* {
     margin: 0;
-    font-family: cursive;
-    font-variant: small-caps;
+    padding: 0;
+    box-sizing: border-box;
 }
-body{
-    background-color: #DBE4EE;
+
+:root {
+    --win: #34d399;
+    --lose: #f87171;
+    --draw: #fbbf24;
+    --text: #f8fafc;
+    --muted: #a5b4fc;
+
+    /* Fluid sizes: they scale with the screen width */
+    /* min(vh, vw) makes each size follow whichever screen side is tighter */
+    --gap: clamp(6px, min(2.2vh, 3vw), 28px);
+    --pad: clamp(12px, min(3.5vh, 5vw), 44px);
+    --circle: clamp(54px, min(15vh, 22vw), 110px);
 }
-header{
-    height: 100px;
-    background-color: #054A91;
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    height: 100vh;
+    height: 100dvh; /* exactly the visible window, even on mobile */
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: clamp(8px, 2vh, 24px) clamp(8px, 3vw, 24px);
+    overflow: hidden; /* no scrolling: everything must fit */
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    background: linear-gradient(120deg, #1e1b4b, #4c1d95, #be185d, #1e3a8a);
+    background-size: 300% 300%;
+    animation: gradientMove 14s ease infinite;
 }
-header h1{
-    color: white;
-    border-radius: 20px;
-    padding: 10px;
-    font-size: 5.5vh;
+
+@keyframes gradientMove {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
-.container{
-    height: 250px;
+
+/* ---------- Background ---------- */
+.bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.45;
+    animation: drift 12s ease-in-out infinite alternate;
+}
+.blob1 { width: 45vmin; height: 45vmin; background: #22d3ee; top: -10vmin;  left: -10vmin; }
+.blob2 { width: 55vmin; height: 55vmin; background: #f472b6; bottom: -15vmin; right: -12vmin; animation-delay: -4s; }
+.blob3 { width: 35vmin; height: 35vmin; background: #a78bfa; top: 40%; left: 55%; animation-delay: -8s; }
+
+@keyframes drift {
+    to { transform: translate(60px, 40px) scale(1.2); }
+}
+
+.floater {
+    position: absolute;
+    bottom: -60px;
+    opacity: 0.18;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+    to { transform: translateY(-115vh) rotate(360deg); }
+}
+
+/* ---------- Card ---------- */
+.game {
+    width: 100%;
+    max-width: 560px;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: var(--gap);
+    padding: var(--pad);
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: clamp(20px, 5vw, 28px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+}
+
+.game.shake {
+    animation: shake 0.4s;
+}
+
+@keyframes shake {
+    20%, 60% { transform: translateX(-10px); }
+    40%, 80% { transform: translateX(10px); }
+}
+
+h1 {
+    font-size: clamp(1.2rem, min(4.5vh, 6vw), 2.2rem);
+    letter-spacing: 0.5px;
+}
+
+.subtitle {
+    font-size: clamp(0.8rem, min(2.2vh, 3.5vw), 1rem);
+    color: var(--muted);
+}
+
+/* ---------- Scoreboard ---------- */
+.scoreboard {
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-}
-.container-left{
-    height: 100%;
-    width: 30%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-.userChImg,.compChImg{
-    width: 170px;
-    height: 170px;
-    border: none;
-    border-radius: 50%;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-.container-middle{
-    height: 100%;
-    width: 40%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-}
-.container-right{
-    height: 100%;
-    width: 30%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-.button{
-    width: 150px;
-    height: 150px;
-    border: none;
-    border-radius: 50%;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center;
-    transition: transform 0.3s ease;
+    gap: var(--gap);
 }
 
-#rock-btn{background-image: url('/Repo/RockPaperScissorGame/Images/rock.png');}
-#paper-btn{background-image: url('/Repo/RockPaperScissorGame/Images/paper.png');}
-#scissor-btn{background-image: url('/Repo/RockPaperScissorGame/Images/scissors.png');}
-
-.border:hover{
-    border: 5px solid #F17300;
+.score-card {
+    flex: 1;
+    max-width: 140px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: clamp(6px, min(1.8vh, 3vw), 16px);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
 }
-.button:hover{
-    transform: scale(1.2);
+
+.score {
+    font-size: clamp(1.6rem, min(6vh, 9vw), 2.8rem);
+    font-weight: 700;
+    line-height: 1;
+    transition: transform 0.25s;
+}
+
+.score.bump {
+    transform: scale(1.5);
+    color: var(--draw);
+}
+
+.label {
+    color: var(--muted);
+    font-size: clamp(0.78rem, 3vw, 0.9rem);
+}
+
+.vs {
+    font-weight: 700;
+    color: var(--muted);
+}
+
+/* ---------- Arena ---------- */
+.arena {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    gap: var(--gap);
+}
+
+.pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(4px, 1.2vh, 12px);
+    min-width: 0;
+}
+
+.pick-circle {
+    width: var(--circle);
+    height: var(--circle);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: calc(var(--circle) * 0.5);
+    background: rgba(255, 255, 255, 0.12);
+    border: 3px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Hands shaking before the reveal */
+.pick-circle.thinking {
+    animation: hands 0.35s ease-in-out infinite;
+}
+
+@keyframes hands {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50%      { transform: translateY(-18px) rotate(-12deg); }
+}
+
+.pick-circle.pop {
+    animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pop {
+    0%   { transform: scale(0.3) rotate(-30deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0);        opacity: 1; }
+}
+
+.pick-circle.win  { border-color: var(--win);  box-shadow: 0 0 30px var(--win); }
+.pick-circle.lose { border-color: var(--lose); box-shadow: 0 0 20px var(--lose); }
+.pick-circle.draw { border-color: var(--draw); box-shadow: 0 0 20px var(--draw); }
+
+.pick-text {
+    color: var(--muted);
+    font-size: clamp(0.8rem, 3.2vw, 0.95rem);
+}
+
+/* ---------- Message ---------- */
+.msg {
+    display: inline-block;
+    max-width: 100%;
+    min-width: min(240px, 100%);
+    padding: clamp(8px, 1.8vh, 14px) clamp(16px, 5vw, 28px);
+    font-size: clamp(0.9rem, min(2.8vh, 4vw), 1.2rem);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.msg.win  { background: var(--win);  color: #064e3b; transform: scale(1.05); }
+.msg.lose { background: var(--lose); color: #7f1d1d; transform: scale(1.05); }
+.msg.draw { background: var(--draw); color: #78350f; transform: scale(1.05); }
+
+/* ---------- Choice buttons ---------- */
+.choices {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: clamp(8px, 2.5vw, 18px);
+}
+
+.choice {
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    max-width: 120px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(2px, 0.8vh, 6px);
+    padding: clamp(8px, 2vh, 20px) 0 clamp(6px, 1.6vh, 16px);
+    color: var(--text);
     cursor: pointer;
-}
-.score-board{
-    height: 120px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 40px;
-    font-size: 2rem;
-}
-.score-info{
-    height: 100%;
-    width: 150px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-#user-score , #comp-score{
-    font-size: 3rem;
-}
-.msg-container{
-    height: 100px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 50px;
-}
-.msg-box{
-    height: 60px;
-    padding: 10px 15px;
-    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.15);
     border-radius: 20px;
-    background-color: #81A4CD;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 1.8rem;
-
-}
-.userText,.compText{
-    padding: 5px 5px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 1.2rem;
-}
-.hidden{
-    display: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; /* no double-tap zoom delay */
+    transition: transform 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
+.choice em {
+    font-style: normal;
+    font-size: clamp(1.6rem, min(5.5vh, 8vw), 2.6rem);
+    transition: transform 0.25s;
+}
+
+.choice span {
+    font-size: clamp(0.75rem, 3.2vw, 0.95rem);
+    font-weight: 600;
+}
+
+.choice small {
+    font-size: 0.7rem;
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    padding: 0 6px;
+}
+
+/* Hover effects only on devices that have a real mouse */
+@media (hover: hover) {
+    .choice:hover:not(:disabled) {
+        transform: translateY(-8px);
+        border-color: #c4b5fd;
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .choice:hover:not(:disabled) em {
+        transform: scale(1.25) rotate(-8deg);
+    }
+
+    .reset:hover {
+        background: rgba(255, 255, 255, 0.18);
+        transform: scale(1.05);
+    }
+}
+
+.choice:active:not(:disabled) {
+    transform: translateY(-2px) scale(0.93);
+}
+
+.choice:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Ripple created by JS on click */
+.ripple {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+    pointer-events: none;
+    animation: ripple 0.6s ease-out forwards;
+}
+
+@keyframes ripple {
+    to { transform: scale(14); opacity: 0; }
+}
+
+/* ---------- Reset ---------- */
+.reset {
+    padding: clamp(6px, 1.5vh, 12px) 28px;
+    font-size: 0.95rem;
+    color: var(--text);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    touch-action: manipulation;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.reset:active {
+    transform: scale(0.95);
+}
+
+/* ---------- Confetti ---------- */
+.confetti {
+    position: fixed;
+    top: -12px;
+    width: 10px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 10;
+    animation: fall 1.8s ease-in forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translate(var(--dx), 105vh) rotate(720deg);
+        opacity: 0.8;
+    }
+}
+
+/* Spacing comes from the card's gap, so children need no margins */
+.game > * { margin: 0; }
+
+/* ---------- Responsive breakpoints ---------- */
+
+/* Short windows: drop the extras so the main game always fits */
+@media (max-height: 640px) {
+    .subtitle, .choice small { display: none; }
+}
+
+@media (max-height: 520px) {
+    .pick-text { display: none; }
+}
+
+/* Phones: hide keyboard hints (no keyboard) */
+@media (max-width: 600px) {
+    .choice small { display: none; }
+    .pick-circle.thinking { animation-name: handsSmall; }
+}
+
+@keyframes handsSmall {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50%      { transform: translateY(-10px) rotate(-12deg); }
+}
+
+/* Very small phones (e.g. 320px wide) */
+@media (max-width: 360px) {
+    .vs { display: none; }
+    .choice { border-radius: 14px; }
+    .choice span { font-size: 0.7rem; }
+}
+
+/* Short landscape screens: use two columns so nothing needs scrolling */
+@media (max-height: 520px) and (orientation: landscape) {
+    .game {
+        max-width: 860px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 28px;
+        row-gap: 10px;
+        padding: 16px 24px;
+        align-items: center;
+    }
+
+    h1, .subtitle, .reset { grid-column: 1 / -1; }
+    .subtitle, .scoreboard, .arena, .msg, .choices { margin-bottom: 0; }
+    .msg { justify-self: center; }
+    :root { --circle: 70px; }
+}
+
+/* Large screens: let the card breathe a bit more */
+@media (min-width: 1200px) {
+    .game { max-width: 620px; }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

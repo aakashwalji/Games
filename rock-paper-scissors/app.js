@@ -1,125 +1,186 @@
+const WIN_SCORE = 5;
+const EMOJI = { Rock: "✊", Paper: "✋", Scissors: "✌️" };
+const BEATS = { Rock: "Scissors", Paper: "Rock", Scissors: "Paper" }; // key beats value
+const KEYS = { r: "Rock", p: "Paper", s: "Scissors" };
+
 let userScore = 0;
-var userDisplay = document.querySelector("#user-score");
-var userText = document.querySelector(".userText");
-
 let compScore = 0;
-var compDisplay = document.querySelector("#comp-score");
-var compText = document.querySelector(".compText");
+let busy = false; // true while the countdown animation is running
 
-var msgBox = document.querySelector(".msg-box");
+const game = document.querySelector("#game");
+const userScoreEl = document.querySelector("#user-score");
+const compScoreEl = document.querySelector("#comp-score");
+const userPick = document.querySelector("#user-pick");
+const compPick = document.querySelector("#comp-pick");
+const userText = document.querySelector("#user-text");
+const compText = document.querySelector("#comp-text");
+const msg = document.querySelector("#msg");
+const choiceButtons = document.querySelectorAll(".choice");
+const resetBtn = document.querySelector("#reset");
 
-var buttons = document.querySelectorAll(".button");
-
-// To generate Computer Choice
-const genCompChoice = () => {
-    const options = ["Rock", "Paper", "Scissor"];
-    const randIdx = Math.floor(Math.random() * 3);
-    return options[randIdx];
-};
-
-const drawGame = () => {
-    console.log("It's a Draw");
-    msgBox.innerHTML = "Draw!";
-    msgBox.style.backgroundColor = "#81A4CD";
-};
-
-// To display Winner
-const showWinner = (userWins) => {
-    if(userWins === true){
-        console.log("User Wins!")
-        msgBox.innerText = "You win!";
-        msgBox.style.backgroundColor = "#86CB92";
-        
-    }
-    else{
-        console.log("Computer Wins!")
-        msgBox.innerText = "Computer wins!"
-        msgBox.style.backgroundColor = "#F87666";
-    }
-};
-
-// to count Score
-const winCount = (userWins) => {
-    if (userWins === true){
-       userScore++;
-       userDisplay.innerText = userScore;
-       userDisplay.style.color = "#86CB92";
-    }
-    else {
-        compScore++;
-        compDisplay.innerText = compScore;
-        compDisplay.style.color = "#F87666";
-    }
-    console.log("User: ", userScore);
-    console.log("Comp: ", compScore);
+/* ---------- Background floating emojis ---------- */
+const floaters = document.querySelector("#floaters");
+for (let i = 0; i < 14; i++) {
+    const el = document.createElement("span");
+    el.className = "floater";
+    el.textContent = Object.values(EMOJI)[i % 3];
+    el.style.left = Math.random() * 100 + "%";
+    el.style.fontSize = 24 + Math.random() * 40 + "px";
+    el.style.animationDuration = 14 + Math.random() * 14 + "s";
+    el.style.animationDelay = -Math.random() * 20 + "s";
+    floaters.appendChild(el);
 }
-// to set bg
-const setBgImage = (userChoice,compChoice) =>{
 
-    //User
-    if (userChoice === "Rock"){
-        document.querySelector(".userChImg").style.backgroundImage = "url(/Repo/RockPaperScissorGame/Images/rock.png)";
+/* ---------- Effects ---------- */
+function ripple(button, event) {
+    const rect = button.getBoundingClientRect();
+    const dot = document.createElement("span");
+    dot.className = "ripple";
+    // keyboard "clicks" have no position, so use the centre
+    const fromKeyboard = event.detail === 0;
+    dot.style.left = (fromKeyboard ? rect.width / 2 : event.clientX - rect.left) + "px";
+    dot.style.top = (fromKeyboard ? rect.height / 2 : event.clientY - rect.top) + "px";
+    button.appendChild(dot);
+    setTimeout(() => dot.remove(), 600);
+}
+
+function confetti(amount) {
+    const colors = ["#34d399", "#fbbf24", "#f472b6", "#60a5fa", "#a78bfa"];
+    for (let i = 0; i < amount; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.setProperty("--dx", Math.random() * 200 - 100 + "px");
+        piece.style.animationDelay = Math.random() * 0.4 + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2400);
     }
-    else if (userChoice === "Paper"){
-        document.querySelector(".userChImg").style.backgroundImage = "url(/Repo/RockPaperScissorGame/Images/paper.png)";
+}
 
+function shakeScreen() {
+    game.classList.remove("shake");
+    void game.offsetWidth; // restart animation
+    game.classList.add("shake");
+}
+
+function bump(el) {
+    el.classList.add("bump");
+    setTimeout(() => el.classList.remove("bump"), 250);
+}
+
+/* ---------- Game helpers ---------- */
+function getCompChoice() {
+    const options = Object.keys(EMOJI);
+    return options[Math.floor(Math.random() * options.length)];
+}
+
+function showMessage(text, result) {
+    msg.textContent = text;
+    msg.className = "msg " + result;
+}
+
+function setButtonsDisabled(state) {
+    choiceButtons.forEach((btn) => (btn.disabled = state));
+}
+
+function showPicks(userChoice, compChoice, result) {
+    userPick.textContent = EMOJI[userChoice];
+    compPick.textContent = EMOJI[compChoice];
+    userText.textContent = "You: " + userChoice;
+    compText.textContent = "Computer: " + compChoice;
+
+    const userClass = result === "win" ? "win" : result === "lose" ? "lose" : "draw";
+    const compClass = result === "win" ? "lose" : result === "lose" ? "win" : "draw";
+    userPick.className = "pick-circle pop " + userClass;
+    compPick.className = "pick-circle pop " + compClass;
+}
+
+function finishRound(userChoice, compChoice) {
+    let result;
+    if (userChoice === compChoice) {
+        result = "draw";
+        showMessage("It's a draw!", "draw");
+    } else if (BEATS[userChoice] === compChoice) {
+        result = "win";
+        userScore++;
+        userScoreEl.textContent = userScore;
+        bump(userScoreEl);
+        showMessage("You win this round!", "win");
+        confetti(25);
+    } else {
+        result = "lose";
+        compScore++;
+        compScoreEl.textContent = compScore;
+        bump(compScoreEl);
+        showMessage("Computer wins this round!", "lose");
+        shakeScreen();
     }
-    else {
-        document.querySelector(".userChImg").style.backgroundImage = "url(/Repo/RockPaperScissorGame/Images/scissors.png)";
+
+    showPicks(userChoice, compChoice, result);
+
+    // Match over?
+    if (userScore === WIN_SCORE || compScore === WIN_SCORE) {
+        const userWon = userScore === WIN_SCORE;
+        showMessage(userWon ? "🏆 You won the match!" : "💻 Computer won the match!", userWon ? "win" : "lose");
+        if (userWon) confetti(120);
+        busy = false;
+        return; // buttons stay disabled until reset
     }
 
-    //Computer
-    if (compChoice === "Rock"){
-        document.querySelector(".compChImg").style.backgroundImage = "url(/Repo/RockPaperScissorGame/Images/rock.png)";
-    }
-    else if (compChoice === "Paper"){
-        document.querySelector(".compChImg").style.backgroundImage = "url(/Repo/RockPaperScissorGame/Images/paper.png)";
+    busy = false;
+    setButtonsDisabled(false);
+}
 
-    }
-    else {
-        document.querySelector(".compChImg").style.backgroundImage = "url(/Repo/RockPaperScissorGame/Images/scissors.png)";
-    }
-};
+/* ---------- Play a round ---------- */
+function playGame(userChoice) {
+    if (busy) return;
+    busy = true;
+    setButtonsDisabled(true);
 
-// Logic of the game
-const playGame = (userChoice) => {
-    console.log("User: ", userChoice);
+    // Countdown: both hands shake, then reveal
+    userPick.textContent = "✊";
+    compPick.textContent = "✊";
+    userPick.className = "pick-circle thinking";
+    compPick.className = "pick-circle thinking";
+    userText.textContent = "You";
+    compText.textContent = "Computer";
+    showMessage("Rock... Paper... Scissors!", "");
 
-    let compChoice = genCompChoice();
-    console.log("Comp: ",compChoice);
+    const compChoice = getCompChoice();
+    setTimeout(() => finishRound(userChoice, compChoice), 800);
+}
 
-    if (userChoice === compChoice){
-        drawGame();
-    } 
-    else {
-        // Case 1
-        let userWins = true;
-        if(userChoice === "Rock"){
-        // comp = paper / scissor
-        userWins = compChoice  === "Paper"?false:true;
-        }
-        else if(userChoice === "Paper"){
-        //    comp = rock / scissor
-        userWins = compChoice === "Scissor"?false:true;      
-        }
-        else {
-        // comp = rock / paper
-        userWins = compChoice === "Rock"?false:true;
-        }
-        showWinner(userWins);
-        winCount(userWins);
-        setBgImage(userChoice,compChoice);
-        userText.innerText = "You: " + userChoice;
-        userText.classList.remove("hidden");
+function resetGame() {
+    userScore = 0;
+    compScore = 0;
+    busy = false;
+    userScoreEl.textContent = 0;
+    compScoreEl.textContent = 0;
+    userPick.textContent = "❔";
+    compPick.textContent = "❔";
+    userPick.className = "pick-circle";
+    compPick.className = "pick-circle";
+    userText.textContent = "You";
+    compText.textContent = "Computer";
+    showMessage("Play your move!", "");
+    setButtonsDisabled(false);
+}
 
-        compText.innerText = "Computer: " + compChoice;
-        compText.classList.remove("hidden");
-    }
-};
-// When User clicks
-buttons.forEach((button) => {
-    const userChoice = button.getAttribute("alt");
-    button.addEventListener("click",() => {
-       playGame(userChoice);
-    })
-})
+/* ---------- Events ---------- */
+choiceButtons.forEach((btn) => {
+    btn.addEventListener("click", (event) => {
+        if (btn.disabled) return;
+        ripple(btn, event);
+        playGame(btn.dataset.choice);
+    });
+});
+
+resetBtn.addEventListener("click", resetGame);
+
+// Keyboard shortcuts: R, P, S
+document.addEventListener("keydown", (event) => {
+    const choice = KEYS[event.key.toLowerCase()];
+    if (!choice || busy) return;
+    document.querySelector(`[data-choice="${choice}"]`).click();
+});
