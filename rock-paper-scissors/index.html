@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissor Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Rock Paper Scissor Game</h1>
+    </header>
+<main>
+
+    <div class="container">
+
+        <div class="container-left">
+            <div class="userText hidden"></div>
+            <div class="userChImg"></div>
+        </div>
+        
+       <div class="container-middle">
+        <button id="rock-btn" class="button border" alt ="Rock"></button>
+        <button id="paper-btn" class="button border" alt ="Paper"></button>
+        <button id="scissor-btn" class="button border" alt ="Scissor"></button>
+       </div>
+       
+        <div class="container-right">
+            <div class="compText hidden"></div>
+            <div class="compChImg"></div>
+        </div>
+       
+    </div>
+    
+    <div class="score-board">
+        <div class="score-info">
+            <p id="user-score">0</p>
+            <p>You</p>
+        </div>
+        <div class="score-info">
+            <p id="comp-score">0</p>
+            <p>Computer</p>
+        </div>
+    </div>
+
+    <div class="msg-container">
+       
+        <div class="msg-box">
+            Play Your Move!
+        </div>
+        
+    </div>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>

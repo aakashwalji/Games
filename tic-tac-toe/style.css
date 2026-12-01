@@ -1,0 +1,164 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #a78bfa, #f472b6, #fb923c);
+    background-size: 200% 200%;
+    animation: bgMove 10s ease infinite;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #1e1b4b;
+}
+
+@keyframes bgMove {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.card {
+    width: 100%;
+    max-width: 420px;
+    padding: clamp(20px, 6vw, 32px) clamp(16px, 5vw, 24px);
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(76, 29, 149, 0.3);
+    text-align: center;
+}
+
+h1 {
+    font-size: clamp(1.5rem, 7vw, 2.2rem);
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #3b82f6, #ec4899, #f59e0b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+#status {
+    height: 28px;
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #6d28d9;
+}
+
+#status.win {
+    color: #16a34a;
+}
+
+.game {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 16px;
+    background: #ede9fe;
+    font-size: clamp(2rem, 12vw, 3.5rem);
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, transform 0.15s;
+}
+
+/* Hover effect only on devices that really have hover (not touch screens) */
+@media (hover: hover) {
+    .cell:not(.taken):hover {
+        background: #ddd6fe;
+        transform: scale(1.06);
+    }
+}
+
+.cell:not(.taken):active {
+    transform: scale(0.95);
+}
+
+.cell.taken {
+    cursor: default;
+    animation: pop 0.25s ease;
+}
+
+@keyframes pop {
+    0%   { transform: scale(0.3); }
+    70%  { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+.cell.o {
+    color: #2563eb;
+    background: #dbeafe;
+}
+
+.cell.x {
+    color: #e11d48;
+    background: #ffe4e6;
+}
+
+.cell.winning {
+    background: #bbf7d0;
+    animation: bounce 0.6s ease infinite alternate;
+}
+
+@keyframes bounce {
+    from { transform: scale(1); }
+    to   { transform: scale(1.1); }
+}
+
+#reset-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+@media (hover: hover) {
+    #reset-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(139, 92, 246, 0.4);
+    }
+}
+
+/* Very small phones */
+@media (max-width: 340px) {
+    .game {
+        gap: 6px;
+    }
+    #status {
+        font-size: 1rem;
+    }
+}
+
+/* Phones in landscape: short screens, so shrink the board and let the page scroll */
+@media (max-height: 600px) and (orientation: landscape) {
+    body {
+        align-items: flex-start;
+    }
+    .card {
+        max-width: 320px;
+    }
+    #status {
+        margin-bottom: 12px;
+    }
+    .game {
+        margin-bottom: 16px;
+    }
+}
